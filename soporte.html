@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soporte - ZonaBet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="soporte-body">
+
+  <header class="header">
+    <h1 class="logo">ZonaBet</h1>
+    <nav>
+      <a href="index.html" class="nav-btn">Inicio</a>
+      <a href="deportes.html" class="nav-btn">Apuestas</a>
+      <a href="soporte.html" class="nav-btn active">Soporte</a>
+    </nav>
+  </header>
+
+  <main class="soporte-container">
+    <section class="soporte-info">
+      <h2>Centro de Ayuda y Soporte</h2>
+      <p>¿Tienes algún problema con tu cuenta, tus apuestas o tu saldo? Estamos aquí para ayudarte.  
+      Revisa las preguntas frecuentes o envíanos tu inquietud directamente.</p>
+    </section>
+
+    <section class="faq-section">
+      <h3>Preguntas Frecuentes</h3>
+      <div class="faq-item">
+        <button class="faq-question">❓ No puedo iniciar sesión</button>
+        <div class="faq-answer">
+          <p>Verifica que tu usuario y contraseña sean correctos. Si olvidaste tu contraseña, contacta con soporte para restablecerla.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">💸 No se reflejó mi depósito</button>
+        <div class="faq-answer">
+          <p>Los depósitos pueden tardar hasta 5 minutos en procesarse. Si ya esperaste y no aparece, escríbenos indicando el número de transacción.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">🧾 ¿Dónde veo mis apuestas anteriores?</button>
+        <div class="faq-answer">
+          <p>En la sección de “Apuestas Deportivas”, en la parte inferior, podrás ver tu historial de apuestas con los resultados.</p>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question">📱 ¿Puedo usar la página desde el celular?</button>
+        <div class="faq-answer">
+          <p>Sí, ZonaBet está optimizada para móviles. Puedes acceder desde tu navegador favorito sin descargar nada.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <h3>Contáctanos directamente</h3>
+      <form id="contactForm" class="contact-form">
+        <input type="text" id="nombre" placeholder="Tu nombre completo" required>
+        <input type="email" id="correo" placeholder="Tu correo electrónico" required>
+        <textarea id="mensaje" rows="5" placeholder="Describe tu problema o pregunta..." required></textarea>
+        <button type="submit" class="btn-enviar">Enviar mensaje</button>
+      </form>
+      <p id="respuestaForm" class="respuesta-form"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 ZonaBet - Todos los derechos reservados</p>
+  </footer>
+
+  <script>
+    // Interactividad de las preguntas frecuentes
+    document.querySelectorAll(".faq-question").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.classList.toggle("active");
+        const answer = btn.nextElementSibling;
+        answer.style.display = answer.style.display === "block" ? "none" : "block";
+      });
+    });
+
+    // Simulación de envío de formulario
+    document.getElementById("contactForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const nombre = document.getElementById("nombre").value;
+      const correo = document.getElementById("correo").value;
+      const mensaje = document.getElementById("mensaje").value;
+      const respuesta = document.getElementById("respuestaForm");
+
+      if (nombre && correo && mensaje) {
+        respuesta.textContent = "✅ Tu mensaje ha sido enviado. Nuestro equipo te responderá pronto.";
+        document.getElementById("contactForm").reset();
+      } else {
+        respuesta.textContent = "❌ Por favor completa todos los campos.";
+      }
+    });
+  </script>
+</body>
+</html>

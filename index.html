@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BetLine — Inicio (Demo)</title>
+
+  <!-- Estilos integrados (azul neón + verde) -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+    :root{
+      --bg1:#081229; --bg2:#02050c; --neon:#00ff88; --muted:#9fd9c9;
+    }
+    *{box-sizing:border-box;font-family:"Poppins",system-ui, Arial; margin:0;padding:0}
+    body{min-height:100vh;background:radial-gradient(1000px 600px at 10% 10%, var(--bg1) 0%, var(--bg2) 60%); color:#e6f7f0;}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;background:linear-gradient(90deg,#061431,#021226);border-bottom:1px solid rgba(0,255,136,0.06)}
+    .brand{font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--neon),#00a2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    main{max-width:980px;margin:36px auto;padding:20px}
+    .box{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+    .left-card{background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.02));padding:22px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+    .headline{color:var(--neon);font-size:26px;margin-bottom:8px}
+    .sub{color:var(--muted);margin-bottom:14px}
+
+    .cta-row{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+    .btn{background:linear-gradient(90deg,#00d9a8,#00a2ff);color:#001;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(0,246,196,0.08)}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#cfeee1}
+    .btn.full{width:100%}
+    .muted{color:#9fd9c9}
+
+    .card-right{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.02));padding:18px;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.6)}
+    .balance{font-weight:800;color:var(--neon);font-size:20px;margin:8px 0}
+    .small{font-size:13px;color:#cfeee1}
+
+    /* Forms */
+    .form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    input,select{padding:10px;border-radius:8px;border:none;background:#071229;color:#fff;outline:none}
+    label{font-size:13px;color:var(--muted)}
+    .hint{font-size:13px;color:#ffcf9f}
+
+    /* responsive */
+    @media (max-width:920px){
+      .box{grid-template-columns:1fr; }
+      .card-right{order:-1}
+    }
+
+    /* small messages */
+    .msg{margin-top:6px;font-size:13px;color:#ffd0d0}
+    .success{color:#9ff0b5}
+    .link-like{color:var(--neon);cursor:pointer;text-decoration:underline}
+  </style>
+</head>
+<body>
+    <!-- 🔹 Barra de navegación -->
+<nav class="navbar">
+  <button onclick="location.href='index.html'">Inicio</button>
+  <button onclick="location.href='deportes.html'">Apuestas Deportivas</button>
+  <button onclick="location.href='soporte.html'">Soporte</button>
+</nav>
+
+  <header>
+    <div class="brand">BET<span style="font-weight:400">LINE</span></div>
+    <div id="userArea" class="small"></div>
+  </header>
+
+  <main>
+    <div class="box">
+      <section class="left-card">
+        <div class="headline">Bienvenido a <span style="color:var(--neon)">BetLine</span></div>
+        <div class="sub">Proyecto demo de apuestas — crea cuenta, inicia sesión o continúa como invitado. Todo se guarda en tu navegador (localStorage).</div>
+
+        <div class="cta-row">
+          <button id="btnGuest" class="btn">Continuar como invitado</button>
+          <button id="btnShowLogin" class="btn ghost">Iniciar sesión</button>
+          <button id="btnShowRegister" class="btn ghost">Crear cuenta</button>
+          <button onclick="window.location.href='soporte.html'">Soporte</button>
+
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginBlock" class="form" style="display:none; margin-top:8px;">
+          <label>Iniciar sesión</label>
+          <input id="loginUsuario" placeholder="Usuario o correo" />
+          <input id="loginPass" type="password" placeholder="Contraseña" />
+          <div style="display:flex;gap:8px">
+            <button id="loginSubmit" class="btn">Entrar</button>
+            <button id="loginCancel" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="loginMsg" class="msg"></div>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <div id="registerBlock" class="form" style="display:none; margin-top:8px;">
+          <label>Crear cuenta</label>
+          <input id="regNombre" placeholder="Nombre completo" />
+          <input id="regUsuario" placeholder="Nombre de usuario" />
+          <input id="regEmail" placeholder="Correo electrónico" />
+          <input id="regCedula" placeholder="Número de cédula" />
+          <label>Fecha de nacimiento</label>
+          <input id="regNacimiento" type="date" />
+          <label>Fecha de expedición de la cédula</label>
+          <input id="regExpedicion" type="date" />
+          <input id="regPass" type="password" placeholder="Contraseña" />
+          <input id="regPass2" type="password" placeholder="Confirmar contraseña" />
+          <div style="display:flex;gap:8px">
+            <button id="registerSubmit" class="btn">Registrar</button>
+            <button id="registerCancel" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="regMsg" class="msg"></div>
+          <div class="hint">Al registrarte recibirás saldo demo para jugar (ejemplo: 50.000 COP). Esto es una simulación — no dinero real.</div>
+        </div>
+
+        <!-- After login -->
+        <div id="afterLogin" style="display:none;margin-top:14px">
+          <div class="success">Has iniciado sesión como <span id="loggedUser"></span></div>
+          <div style="margin-top:8px">
+            <button id="toDeportes" class="btn full">Ir a Deportes</button>
+          </div>
+          <div style="margin-top:8px">
+            <button id="logoutBtn" class="btn ghost">Cerrar sesión</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right column: balance & promo -->
+      <aside class="card-right">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Saldo</div>
+            <div id="balanceValue" class="balance">0 COP</div>
+            <div class="small">Usuario: <span id="miniUser">Invitado</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <button id="openDeposit" class="btn full">Depositar (demo)</button>
+          <div style="margin-top:10px" class="small muted">Depósitos y retiros son simulados — solo para interacción.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Deposit modal (simple) -->
+  <div id="depositModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);align-items:center;justify-content:center;">
+    <div style="background:#051427;padding:18px;border-radius:12px;max-width:380px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,0.6);">
+      <h3 style="color:var(--neon);margin-bottom:8px">Depositar (demo)</h3>
+      <select id="depMetodo" style="width:100%;padding:10px;border-radius:8px;background:#071229;color:#fff;border:none;margin-bottom:8px">
+        <option>Nequi</option><option>Bancolombia</option><option>Daviplata</option>
+      </select>
+      <input id="depNumero" placeholder="Número o referencia" style="width:100%;padding:10px;border-radius:8px;background:#081229;color:#fff;border:none;margin-bottom:8px" />
+      <input id="depMonto" type="number" placeholder="Monto a depositar" style="width:100%;padding:10px;border-radius:8px;background:#081229;color:#fff;border:none;margin-bottom:12px" />
+      <div style="display:flex;gap:8px">
+        <button id="depConfirm" class="btn full">Confirmar</button>
+        <button id="depCancel" class="btn ghost">Cancelar</button>
+      </div>
+      <div id="depMsg" class="msg" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- Script: lógica de registro/login/guest (autónomo para probar inicio) -->
+  <script>
+    // LocalStorage keys
+    const LS_USERS = 'bz_users';
+    const LS_ACTIVE = 'bz_active';
+
+    // Utils
+    function loadUsers(){ return JSON.parse(localStorage.getItem(LS_USERS) || '[]'); }
+    function saveUsers(u){ localStorage.setItem(LS_USERS, JSON.stringify(u)); }
+    function setActive(u){ localStorage.setItem(LS_ACTIVE, JSON.stringify(u)); updateUIForActive(); }
+    function getActive(){ return JSON.parse(localStorage.getItem(LS_ACTIVE) || 'null'); }
+    function formatCOP(n){ return Number(n || 0).toLocaleString('es-CO'); }
+
+    // Initial UI wiring
+    const btnGuest = document.getElementById('btnGuest');
+    const btnShowLogin = document.getElementById('btnShowLogin');
+    const btnShowRegister = document.getElementById('btnShowRegister');
+    const loginBlock = document.getElementById('loginBlock');
+    const registerBlock = document.getElementById('registerBlock');
+    const afterLogin = document.getElementById('afterLogin');
+    const loginMsg = document.getElementById('loginMsg');
+    const regMsg = document.getElementById('regMsg');
+    const balanceValue = document.getElementById('balanceValue');
+    const miniUser = document.getElementById('miniUser');
+    const loggedUser = document.getElementById('loggedUser');
+
+    // show/hide
+    btnShowLogin.addEventListener('click', ()=>{ loginBlock.style.display='flex'; registerBlock.style.display='none'; afterLogin.style.display='none'; loginMsg.textContent=''; });
+    btnShowRegister.addEventListener('click', ()=>{ registerBlock.style.display='flex'; loginBlock.style.display='none'; afterLogin.style.display='none'; regMsg.textContent=''; });
+
+    document.getElementById('loginCancel').addEventListener('click', ()=>{ loginBlock.style.display='none'; loginMsg.textContent=''; });
+    document.getElementById('registerCancel').addEventListener('click', ()=>{ registerBlock.style.display='none'; regMsg.textContent=''; });
+
+    // Guest button
+    btnGuest.addEventListener('click', ()=>{
+      const guest = { nombre:'Invitado', usuario:'Invitado', email:'', saldo:50000 }; // guest saldo quick
+      setActive(guest);
+      alert('Entraste como invitado. Se te asignó saldo demo de 50.000 COP.');
+      // show controls to go to deportes (user may not have deportes.html yet)
+      showAfterLogin();
+    });
+
+    // Register
+    document.getElementById('registerSubmit').addEventListener('click', ()=>{
+      regMsg.textContent='';
+      const nombre = document.getElementById('regNombre').value.trim();
+      const usuario = document.getElementById('regUsuario').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const cedula = document.getElementById('regCedula').value.trim();
+      const nacimiento = document.getElementById('regNacimiento').value;
+      const expedicion = document.getElementById('regExpedicion').value;
+      const pass = document.getElementById('regPass').value;
+      const pass2 = document.getElementById('regPass2').value;
+
+      if(!nombre || !usuario || !email || !cedula || !nacimiento || !expedicion || !pass || !pass2){
+        regMsg.textContent = 'Completa todos los campos.';
+        return;
+      }
+
+      // age check
+      const edad = calcularEdad(nacimiento);
+      if(edad < 18){
+        regMsg.textContent = 'Debes ser mayor de 18 años para crear una cuenta.';
+        return;
+      }
+
+      // password match
+      if(pass !== pass2){
+        regMsg.textContent = 'Las contraseñas no coinciden.';
+        return;
+      }
+
+      // uniqueness: username or email
+      const users = loadUsers();
+      if(users.some(u => u.usuario.toLowerCase() === usuario.toLowerCase())){
+        regMsg.textContent = 'El nombre de usuario ya existe.';
+        return;
+      }
+      if(users.some(u => u.email.toLowerCase() === email.toLowerCase())){
+        regMsg.textContent = 'El correo ya está registrado.';
+        return;
+      }
+
+      // create account (demo balance default)
+      const nuevo = { nombre, usuario, email, cedula, nacimiento, expedicion, password: pass, saldo: 50000 };
+      users.push(nuevo);
+      saveUsers(users);
+      regMsg.textContent = '';
+      alert('Cuenta creada con éxito. Ahora puedes iniciar sesión.');
+      // switch to login for convenience
+      loginBlock.style.display='flex';
+      registerBlock.style.display='none';
+      // prefill login fields
+      document.getElementById('loginUsuario').value = usuario;
+    });
+
+    // Login
+    document.getElementById('loginSubmit').addEventListener('click', ()=>{
+      loginMsg.textContent='';
+      const clave = document.getElementById('loginPass').value;
+      const userInput = document.getElementById('loginUsuario').value.trim();
+      if(!userInput || !clave){ loginMsg.textContent='Completa usuario y contraseña.'; return; }
+
+      const users = loadUsers();
+      const found = users.find(u => (u.usuario.toLowerCase() === userInput.toLowerCase() || u.email.toLowerCase() === userInput.toLowerCase()) && u.password === clave);
+      if(!found){ loginMsg.textContent='Usuario o contraseña incorrectos.'; return; }
+
+      // success: set active and show after login
+      setActive(found);
+      loginBlock.style.display='none';
+      showAfterLogin();
+      alert(`Bienvenido ${found.nombre}`);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', ()=>{
+      localStorage.removeItem(LS_ACTIVE);
+      updateUIForActive();
+      alert('Has cerrado sesión.');
+    });
+
+    // deposit modal wiring
+    document.getElementById('openDeposit').addEventListener('click', ()=> {
+      document.getElementById('depositModal').style.display = 'flex';
+      document.getElementById('depMsg').textContent = '';
+    });
+    document.getElementById('depCancel').addEventListener('click', ()=> document.getElementById('depositModal').style.display = 'none');
+
+    document.getElementById('depConfirm').addEventListener('click', ()=>{
+      const metodo = document.getElementById('depMetodo').value;
+      const numero = document.getElementById('depNumero').value.trim();
+      const monto = Number(document.getElementById('depMonto').value || 0);
+      if(!metodo || !numero || !monto){ document.getElementById('depMsg').textContent = 'Completa los campos.'; return; }
+      // update balance for active user or guest stored
+      let active = getActive();
+      if(!active){ // should not happen - but guard
+        active = { usuario:'Invitado', nombre:'Invitado', saldo:0 };
+      }
+      active.saldo = (Number(active.saldo || 0) + monto);
+      setActive(active);
+
+      // if user is registered, update stored users too
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.usuario === active.usuario || u.email === active.email);
+      if(idx !== -1) { users[idx].saldo = active.saldo; saveUsers(users); }
+
+      document.getElementById('depMsg').textContent = 'Depósito agregado (demo).';
+      updateBalanceUI();
+      setTimeout(()=> document.getElementById('depositModal').style.display = 'none', 900);
+    });
+
+    // helpers
+    function calcularEdad(fechaStr){
+      const hoy = new Date();
+      const fn = new Date(fechaStr);
+      let edad = hoy.getFullYear() - fn.getFullYear();
+      const m = hoy.getMonth() - fn.getMonth();
+      if(m < 0 || (m === 0 && hoy.getDate() < fn.getDate())) edad--;
+      return edad;
+    }
+
+    // show after login UI
+    function showAfterLogin(){
+      const active = getActive();
+      if(!active) return;
+      loginBlock.style.display='none';
+      registerBlock.style.display='none';
+      afterLogin.style.display='block';
+      loggedUser.textContent = active.usuario || active.nombre || 'Invitado';
+      miniUser.textContent = active.usuario || active.nombre || 'Invitado';
+      balanceValue.textContent = `${formatCOP(active.saldo || 0)} COP`;
+      // show button behavior
+      document.getElementById('toDeportes').onclick = ()=> {
+        // go to deportes page if exists, otherwise warn
+        if(location.pathname.endsWith('index.html') || location.pathname.endsWith('/')) {
+          // attempt to open deportes.html in same folder
+          const url = new URL(window.location.href);
+          url.pathname = url.pathname.replace(/\/?index\.html$|\/?$/, '/deportes.html');
+          window.location.href = url.href;
+        } else {
+          window.location.href = 'deportes.html';
+        }
+      };
+    }
+
+    function updateUIForActive(){
+      const active = getActive();
+      if(active){
+        afterLogin.style.display='block';
+        loggedUser.textContent = active.usuario || active.nombre;
+        miniUser.textContent = active.usuario || active.nombre || 'Invitado';
+        balanceValue.textContent = `${formatCOP(active.saldo || 0)} COP`;
+      } else {
+        afterLogin.style.display='none';
+        loginBlock.style.display='none';
+        registerBlock.style.display='none';
+        miniUser.textContent = 'Invitado';
+        balanceValue.textContent = `0 COP`;
+      }
+    }
+
+    // initial load
+    (function init(){
+      updateUIForActive();
+      // if active exists, show afterLogin
+      const active = getActive();
+      if(active){ showAfterLogin(); }
+    })();
+
+  </script>
+</body>
+</html>
+<footer class="footer">
+  <p>© 2025 ZonaBet - Todos los derechos reservados</p>
+  <button class="soporte-btn">Centro de ayuda</button>
+</footer>

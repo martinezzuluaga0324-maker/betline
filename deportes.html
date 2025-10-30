@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BetLine — Deportes (Demo)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:14px 28px;background:linear-gradient(90deg,#061431,#021226);border-bottom:1px solid rgba(0,255,136,0.06)">
+    <div style="font-weight:800;font-size:20px;color:transparent;background:linear-gradient(90deg,#00ff88,#00a2ff);-webkit-background-clip:text">BETLINE</div>
+    <div id="topUserArea" style="color:#cfeee1"></div>
+  </header>
+
+  <main style="max-width:1200px;margin:24px auto;display:grid;grid-template-columns:260px 1fr 340px;gap:18px;padding:0 12px">
+
+    <!-- LEFT: filtros -->
+    <aside style="background:rgba(15,25,50,0.85);padding:18px;border-radius:12px;box-shadow:0 0 15px #00ff88;">
+      <h3 style="color:#00ff88;margin-bottom:10px">Deportes</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+        <button class="sport-btn" data-sport="futbol">⚽ Fútbol</button>
+        <button class="sport-btn" data-sport="basket">🏀 Básquet</button>
+        <button class="sport-btn" data-sport="tenis">🎾 Tenis</button>
+        <button class="sport-btn" data-sport="voleibol">🏐 Voleibol</button>
+        <button class="sport-btn" data-sport="beisbol">⚾ Béisbol</button>
+        <button class="sport-btn" data-sport="futsal">🥅 Futsal</button>
+      </div>
+
+      <h3 style="color:#00ff88;margin-top:10px">Cuenta y dinero</h3>
+      <div style="margin-bottom:10px">
+        <div style="color:#9fbfb0">Saldo:</div>
+        <div id="sideBalance" style="font-weight:800;color:#00f6c4">0 COP</div>
+        <div style="margin-top:8px">
+          <button onclick="openDepositModal()" style="padding:8px;border-radius:8px;border:none;background:#00f6c4;color:#001;cursor:pointer">Depositar</button>
+          <button onclick="openWithdrawModal()" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#cfeee1;cursor:pointer;margin-left:8px">Retirar</button>
+        </div>
+      </div>
+
+      <h3 style="color:#00ff88;margin-top:12px">Acciones</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="goIndex()" style="padding:8px;border-radius:8px;border:none;background:#00f6c4;color:#001;cursor:pointer">Inicio</button>
+        <button onclick="showHistoryModal()" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#cfeee1;cursor:pointer">Historial</button>
+        <button onclick="logout()" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#ff7b7b;cursor:pointer">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <!-- CENTER: matches -->
+    <section style="background:rgba(10,20,40,0.85);padding:18px;border-radius:12px;box-shadow:0 0 20px #00ff88;min-height:520px">
+      <h2 style="color:#00ff88;margin-bottom:8px">Partidos</h2>
+      <div id="leaguesContainer"></div>
+    </section>
+
+    <!-- RIGHT: ticket -->
+    <aside style="background:rgba(10,20,40,0.85);padding:18px;border-radius:12px;box-shadow:0 0 20px #00ff88;min-height:520px">
+      <h3 style="color:#00ff88">🎟️ Tu boleto</h3>
+      <div id="ticketSelections" style="max-height:300px;overflow:auto;margin-bottom:10px;color:#cfeee1">Aún no hay selecciones</div>
+
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <div style="flex:1">
+          <div style="color:#9fbfb0;font-size:13px">Cuota combinada</div>
+          <div id="combinedOdds" style="font-weight:800;color:#00f6c4">0.00</div>
+        </div>
+        <div style="width:120px">
+          <div style="color:#9fbfb0;font-size:13px">Stake</div>
+          <input id="stakeInput" type="number" min="1" placeholder="Monto" style="width:100%;padding:8px;border-radius:8px;border:none;background:#081229;color:#fff" oninput="updatePotential()" />
+        </div>
+      </div>
+
+      <div id="potentialWin" style="margin-bottom:10px;color:#9ff0b5;font-weight:700">Ganancia posible: 0</div>
+      <button id="placeBetBtn" style="width:100%;padding:10px;border-radius:8px;border:none;background:#00f6c4;color:#001;font-weight:800;cursor:pointer" onclick="placeBet()">Colocar apuesta</button>
+
+      <hr style="margin:12px 0;border:none;border-top:1px dashed rgba(255,255,255,0.04)">
+
+      <h4 style="color:#00ff88">Historial reciente</h4>
+      <div id="recentHistory" style="max-height:160px;overflow:auto;color:#cfeee1"></div>
+    </aside>
+  </main>
+
+  <!-- DEPOSIT MODAL -->
+  <div id="depositModal" class="modal hidden" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,0.7)">
+    <div style="background:#0a1b3b;padding:18px;border-radius:12px;width:360px;box-shadow:0 12px 40px rgba(0,0,0,0.7)">
+      <h3 style="color:#00ff88">Depositar (demo)</h3>
+      <select id="depositMethod" style="width:100%;padding:10px;margin:8px 0;border-radius:8px;background:#081229;color:#fff;border:none">
+        <option value="Nequi">Nequi</option>
+        <option value="Daviplata">Daviplata</option>
+        <option value="Bancolombia">Bancolombia</option>
+      </select>
+      <input id="depositNumber" placeholder="Número / Referencia" style="width:100%;padding:10px;border-radius:8px;border:none;background:#081229;color:#fff" />
+      <input id="depositAmount" type="number" placeholder="Monto" style="width:100%;padding:10px;border-radius:8px;border:none;background:#081229;color:#fff;margin-top:8px" />
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="confirmDeposit()" style="flex:1;padding:10px;background:#00f6c4;border:none;border-radius:8px;cursor:pointer">Confirmar</button>
+        <button onclick="closeDepositModal()" style="flex:1;padding:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);border-radius:8px;cursor:pointer">Cancelar</button>
+      </div>
+      <div id="depositMsg" style="margin-top:8px;color:#ffd7d7"></div>
+    </div>
+  </div>
+
+  <!-- WITHDRAW MODAL -->
+  <div id="withdrawModal" class="modal hidden" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,0.7)">
+    <div style="background:#0a1b3b;padding:18px;border-radius:12px;width:360px;box-shadow:0 12px 40px rgba(0,0,0,0.7)">
+      <h3 style="color:#00ff88">Retirar (demo)</h3>
+      <select id="withdrawMethod" style="width:100%;padding:10px;margin:8px 0;border-radius:8px;background:#081229;color:#fff;border:none">
+        <option value="Nequi">Nequi</option>
+        <option value="Daviplata">Daviplata</option>
+        <option value="Bancolombia">Bancolombia</option>
+      </select>
+      <input id="withdrawNumber" placeholder="Número / Cuenta" style="width:100%;padding:10px;border-radius:8px;border:none;background:#081229;color:#fff" />
+      <input id="withdrawAmount" type="number" placeholder="Monto a retirar" style="width:100%;padding:10px;border-radius:8px;border:none;background:#081229;color:#fff;margin-top:8px" />
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="confirmWithdraw()" style="flex:1;padding:10px;background:#00f6c4;border:none;border-radius:8px;cursor:pointer">Confirmar</button>
+        <button onclick="closeWithdrawModal()" style="flex:1;padding:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);border-radius:8px;cursor:pointer">Cancelar</button>
+      </div>
+      <div id="withdrawMsg" style="margin-top:8px;color:#ffd7d7"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY MODAL -->
+  <div id="historyModal" class="modal hidden" style="display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,0.7)">
+    <div style="background:#0a1b3b;padding:18px;border-radius:12px;width:600px;box-shadow:0 12px 40px rgba(0,0,0,0.7);max-height:80vh;overflow:auto">
+      <h3 style="color:#00ff88">Historial de Apuestas</h3>
+      <div id="historyList" style="margin-top:10px;color:#cfeee1"></div>
+      <div style="text-align:right;margin-top:10px">
+        <button onclick="closeHistoryModal()" style="padding:8px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);cursor:pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**********************
+      Keys in localStorage must match index.html:
+      LS_USERS = 'bz_users'
+      LS_ACTIVE = 'bz_active'
+      LS_HISTORY = 'bz_bets_history'
+    ***********************/
+    const LS_USERS = 'bz_users';
+    const LS_ACTIVE = 'bz_active';
+    const LS_HISTORY = 'bz_bets_history';
+
+    // helper
+    const $ = id => document.getElementById(id);
+    const formatCOP = n => Number(n||0).toLocaleString('es-CO');
+
+    // get active user (from index)
+    function getActive(){
+      return JSON.parse(localStorage.getItem(LS_ACTIVE) || 'null');
+    }
+    function setActive(user){
+      if(!user) { localStorage.removeItem(LS_ACTIVE); updateTopUser(); return; }
+      localStorage.setItem(LS_ACTIVE, JSON.stringify(user));
+      // also update in users list if registered
+      const users = JSON.parse(localStorage.getItem(LS_USERS) || '[]');
+      const idx = users.findIndex(u => u.usuario === user.usuario || (user.email && u.email === user.email));
+      if(idx !== -1){
+        users[idx] = user;
+        localStorage.setItem(LS_USERS, JSON.stringify(users));
+      }
+      updateTopUser();
+    }
+
+    function updateTopUser(){
+      const top = $('topUserArea');
+      const a = getActive();
+      if(top){
+        if(a) top.innerHTML = `<span style="color:#cfeee1">Hola, ${a.usuario || a.nombre}</span> • <button style="margin-left:8px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#cfeee1;cursor:pointer" onclick="logout()">Cerrar</button>`;
+        else top.innerHTML = `<span style="color:#cfeee1">Invitado</span>`;
+      }
+      const sb = $('sideBalance');
+      if(sb) sb.textContent = `${formatCOP(a ? a.saldo : 0)} COP`;
+      const hb = $('recentHistory');
+      if(hb) renderRecentHistory();
+    }
+
+    function logout(){
+      localStorage.removeItem(LS_ACTIVE);
+      alert('Has cerrado sesión.');
+      // redirect to index
+      window.location.href = 'index.html';
+    }
+
+    // --- SPORTS DATA (leagues + matches) ---
+    const DATA = {
+      futbol:{
+        "Liga BetPlay": [
+          ["Junior","Millonarios"],["Nacional","Tolima"],["América","Pereira"],
+          ["Once Caldas","Envigado"],["Medellín","La Equidad"],["Bucaramanga","Santa Fe"]
+        ],
+        "Premier League":[
+          ["Man City","Chelsea"],["Liverpool","Arsenal"],["Tottenham","Newcastle"],
+          ["Brighton","Aston Villa"],["Man Utd","Brentford"],["Fulham","Crystal Palace"]
+        ],
+        "LaLiga":[
+          ["Real Madrid","Barcelona"],["Atlético","Sevilla"],["Valencia","Villarreal"],
+          ["Betis","Real Sociedad"],["Celta","Athletic"],["Osasuna","Getafe"]
+        ]
+      },
+      basket:{
+        "NBA":[
+          ["Lakers","Warriors"],["Celtics","Heat"],["Nets","Bucks"],
+          ["Knicks","76ers"],["Suns","Clippers"],["Mavericks","Pelicans"]
+        ]
+      },
+      tenis:{
+        "ATP":[
+          ["Djokovic","Alcaraz"],["Medvedev","Zverev"],["Sinner","Tsitsipas"],
+          ["Ruud","Rublev"],["Nadal","Thiem"],["Tiafoe","Khachanov"]
+        ]
+      },
+      voleibol:{
+        "Liga Mundial":[
+          ["Brasil","Italia"],["EEUU","Francia"],["Polonia","Argentina"],
+          ["Serbia","Japón"],["Irán","Canadá"],["Cuba","Eslovenia"]
+        ]
+      },
+      beisbol:{
+        "MLB":[
+          ["Yankees","Red Sox"],["Dodgers","Giants"],["Astros","Rangers"],
+          ["Mets","Phillies"],["Braves","Rays"],["Cardinals","Cubs"]
+        ]
+      },
+      futsal:{
+        "Nacional":[
+          ["Leones","Bucaramanga"],["Bello Real","Lanús"],["Tolima","Saeta"],
+          ["Nariño","Barranquilla"],["U.Antioquia","Santa Marta"],["Rionegro","Atlántico"]
+        ]
+      }
+    };
+
+    // --- Ticket logic (stored temporarily in localStorage so it persists on reload) ---
+    const LS_SLIP = 'bz_current_slip';
+    function loadSlip(){ return JSON.parse(localStorage.getItem(LS_SLIP) || '[]'); }
+    function saveSlip(s){ localStorage.setItem(LS_SLIP, JSON.stringify(s)); renderSlip(); updatePotential(); }
+    function addSelection(obj){
+      const slip = loadSlip();
+      // avoid identical market (we only store team+odds)
+      if(slip.some(s => s.matchId === obj.matchId && s.market === obj.market)) { alert('Esa selección ya está en el boleto.'); return; }
+      slip.push(obj); saveSlip(slip);
+      renderSlip();
+    }
+    function removeSelection(idx){
+      const slip = loadSlip(); slip.splice(idx,1); saveSlip(slip);
+    }
+
+    function renderSlip(){
+      const container = $('ticketSelections');
+      const slip = loadSlip();
+      if(!container) return;
+      if(slip.length === 0){ container.innerHTML = 'Aún no hay selecciones'; $('combinedOdds').textContent = '0.00'; return; }
+      container.innerHTML = slip.map((s,i) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:6px"><div><strong style="display:block;color:#fff">${s.label}</strong><div style="color:#9fbfb0;font-size:13px">${s.teams}</div></div><div style="text-align:right"><div style="font-weight:800;color:#00f6c4">${s.odds}</div><button onclick="removeSelection(${i})" style="margin-top:6px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#ff9b9b;cursor:pointer">Quitar</button></div></div>`).join('');
+      // combined odds
+      const combined = slip.reduce((acc,s)=> acc * Number(s.odds), 1);
+      $('combinedOdds').textContent = combined.toFixed(2);
+      updatePotential();
+    }
+
+    function updatePotential(){
+      const stake = Number($('stakeInput').value || 0);
+      const combined = Number($('combinedOdds').textContent || 0);
+      const win = stake > 0 && combined > 0 ? (stake * combined).toFixed(2) : 0;
+      $('potentialWin').textContent = `Ganancia posible: ${win === 0 ? 0 : formatCOP(win) + ' COP'}`;
+    }
+
+    // --- Render leagues & matches ---
+    function renderLeaguesForSport(sport){
+      const wrap = $('leaguesContainer');
+      wrap.innerHTML = '';
+      const data = DATA[sport];
+      if(!data){ wrap.innerHTML = '<div style="color:#ffd7d7">No hay datos para este deporte.</div>'; return; }
+      Object.entries(data).forEach(([league, matches])=>{
+        const div = document.createElement('div');
+        div.className = 'league';
+        div.style.marginBottom = '18px';
+        let html = `<h3 style="color:#00ff88;margin-bottom:8px">${league} <span style="color:#9fbfb0;font-size:13px;margin-left:8px">(${matches.length} partidos)</span></h3>`;
+        html += '<div>';
+        matches.forEach((m, idx) => {
+          // generate odds
+          const oddsHome = (Math.random() * (2.6 - 1.25) + 1.25).toFixed(2);
+          const oddsAway = (Math.random() * (2.6 - 1.25) + 1.25).toFixed(2);
+          const matchId = `${sport}_${league.replace(/\s+/g,'')}_${idx}`;
+          html += `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);margin-bottom:8px">
+              <div style="min-width:300px">
+                <div style="font-weight:700;color:#fff">${m[0]} vs ${m[1]}</div>
+                <div style="color:#9fbfb0;font-size:13px">Hora: ${randomTime()}</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button onclick='addSelectionFromButton(${JSON.stringify({matchId:matchId,teams: m[0]+" vs "+m[1],market:"home",label:m[0],odds:oddsHome})})' class="odds-btn">${oddsHome}</button>
+                <button onclick='addSelectionFromButton(${JSON.stringify({matchId:matchId,teams: m[0]+" vs "+m[1],market:"away",label:m[1],odds:oddsAway})})' class="odds-btn">${oddsAway}</button>
+              </div>
+            </div>`;
+        });
+        html += '</div>';
+        div.innerHTML = html;
+        wrap.appendChild(div);
+      });
+    }
+
+    function addSelectionFromButton(obj){
+      // obj is an object literal; when passed via onclick JSON.stringify then parsed, the numbers become strings - ensure odds numeric
+      const sel = {
+        matchId: obj.matchId,
+        teams: obj.teams,
+        market: obj.market,
+        label: obj.label,
+        odds: Number(obj.odds)
+      };
+      addSelection(sel);
+      renderSlip();
+      updatePotential();
+    }
+
+    function randomTime(){
+      const h = String(10 + Math.floor(Math.random()*14)).padStart(2,'0');
+      const m = String(Math.floor(Math.random()*60)).padStart(2,'0');
+      return `${h}:${m}`;
+    }
+
+    // --- Place bet (simulate) ---
+    function placeBet(){
+      const slip = loadSlip();
+      const stake = Number($('stakeInput').value || 0);
+      if(slip.length === 0){ alert('Agrega selecciones al boleto.'); return; }
+      if(!stake || stake <= 0){ alert('Ingresa un monto válido.'); return; }
+      // check balance
+      const active = getActive();
+      if(!active){ alert('Debes iniciar sesión o entrar como invitado para apostar.'); return; }
+      if((active.saldo || 0) < stake){ alert('Saldo insuficiente. Deposita para continuar.'); return; }
+
+      // Deduct stake immediately (demo)
+      active.saldo = (Number(active.saldo) - stake);
+      setActive(active);
+
+      // simulate outcome: simple Montecarlo: each selection has independent chance (we do one combined outcome)
+      // We'll use a simplified random: win if Math.random() < 0.5
+      const won = Math.random() < 0.45; // 45% chance to win
+      const combined = slip.reduce((acc,s)=> acc * Number(s.odds), 1);
+      const payout = won ? Math.round(stake * combined) : 0;
+
+      if(won){
+        // add payout to balance
+        active.saldo = Number(active.saldo) + payout;
+        setActive(active);
+      }
+
+      // store in history
+      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      history.unshift({
+        date: new Date().toLocaleString(),
+        slip: slip,
+        stake,
+        combined: combined.toFixed(2),
+        won,
+        payout
+      });
+      localStorage.setItem(LS_HISTORY, JSON.stringify(history));
+
+      // clear slip
+      saveSlip([]);
+      renderSlip();
+      renderRecentHistory();
+      updateTopUser();
+
+      alert(won ? `¡Felicidades! Ganaste ${formatCOP(payout)} COP (demo)` : 'La apuesta fue perdida (demo).');
+    }
+
+    // --- Deposit & Withdraw functions ---
+    function openDepositModal(){ $('depositModal').style.display = 'flex'; $('depositMsg').textContent = ''; }
+    function closeDepositModal(){ $('depositModal').style.display = 'none'; }
+    function openWithdrawModal(){ $('withdrawModal').style.display = 'flex'; $('withdrawMsg').textContent = ''; }
+    function closeWithdrawModal(){ $('withdrawModal').style.display = 'none'; }
+
+    function confirmDeposit(){
+      const method = $('depositMethod').value;
+      const num = $('depositNumber').value.trim();
+      const amt = Number($('depositAmount').value || 0);
+      if(!method || !num || !amt){ $('depositMsg').textContent = 'Completa todos los campos.'; return; }
+      const user = getActive();
+      if(!user){ alert('No hay usuario activo. Entra como invitado o inicia sesión.'); return; }
+      user.saldo = Number(user.saldo || 0) + amt;
+      setActive(user);
+      $('depositMsg').textContent = 'Depósito agregado (demo).';
+      updateTopUser();
+      setTimeout(closeDepositModal,800);
+    }
+
+    function confirmWithdraw(){
+      const method = $('withdrawMethod').value;
+      const num = $('withdrawNumber').value.trim();
+      const amt = Number($('withdrawAmount').value || 0);
+      if(!method || !num || !amt){ $('withdrawMsg').textContent = 'Completa todos los campos.'; return; }
+      const user = getActive();
+      if(!user){ alert('No hay usuario activo.'); return; }
+      if(user.saldo < amt){ $('withdrawMsg').textContent = 'Saldo insuficiente.'; return; }
+      user.saldo = Number(user.saldo) - amt;
+      setActive(user);
+      $('withdrawMsg').textContent = 'Retiro procesado (demo).';
+      updateTopUser();
+      setTimeout(closeWithdrawModal,800);
+    }
+
+    // --- History modal ---
+    function showHistoryModal(){
+      renderHistoryModal();
+      $('historyModal').style.display = 'flex';
+    }
+    function closeHistoryModal(){ $('historyModal').style.display = 'none'; }
+    function renderHistoryModal(){
+      const list = $('historyList');
+      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      if(history.length === 0){ list.innerHTML = '<div style="color:#9fbfb0">No tienes apuestas aún.</div>'; return; }
+      list.innerHTML = history.map(h=>{
+        return `<div style="padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);margin-bottom:8px">
+          <div style="color:#9fbfb0;font-size:13px">${h.date}</div>
+          <div>Stake: ${formatCOP(h.stake)} COP • Cuota: ${h.combined}</div>
+          <div>Resultado: <strong style="color:${h.won ? '#9ff0b5':'#ff9b9b'}">${h.won ? 'Ganada' : 'Perdida'}</strong> • Pago: ${formatCOP(h.payout)}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderRecentHistory(){
+      const container = $('recentHistory');
+      const history = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+      const limited = history.slice(0,6);
+      if(limited.length === 0) { container.innerHTML = '<div style="color:#9fbfb0">Sin historial aún</div>'; return; }
+      container.innerHTML = limited.map(h=> `<div style="padding:6px;border-bottom:1px dashed rgba(255,255,255,0.03);margin-bottom:6px"><div style="font-size:13px;color:#9fbfb0">${h.date}</div><div>Cuota: ${h.combined} • ${h.won ? 'Ganó':'Perdió'}</div></div>`).join('');
+    }
+
+    // --- small helpers ---
+    function goIndex(){ window.location.href = 'index.html'; }
+
+    // -- init listeners & default render
+    document.addEventListener('DOMContentLoaded', ()=>{
+      updateTopUser();
+      // sport buttons
+      document.querySelectorAll('.sport-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=> {
+          document.querySelectorAll('.sport-btn').forEach(x=> x.style.background='transparent');
+          btn.style.background = 'rgba(0,255,136,0.06)';
+          const sp = btn.dataset.sport;
+          renderLeaguesForSport(sp);
+        });
+      });
+      // default: fútbol
+      document.querySelector('.sport-btn[data-sport="futbol"]').click();
+
+      // render slip from storage
+      renderSlip();
+      renderRecentHistory();
+
+      // detect clicks on odds buttons style (for hover effect)
+      document.body.addEventListener('click', e => {
+        if(e.target && e.target.classList && e.target.classList.contains('odds-btn')){
+          // no-op here; handlers are attached inline when created
+        }
+      });
+
+      // close modals when clicking outside content
+      ['depositModal','withdrawModal','historyModal'].forEach(id=>{
+        const el = $(id);
+        if(!el) return;
+        el.addEventListener('click', (ev)=>{
+          if(ev.target === el) el.style.display = 'none';
+        });
+      });
+    });
+  </script>
+
+  <style>
+    /* small local styles for odds button look */
+    .odds-btn{ padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:#081229;color:#cfeee1;cursor:pointer;font-weight:700 }
+    .odds-btn:hover{ background:#00f6c4;color:#001 }
+    .modal.hidden{ display:none }
+  </style>
+</body>
+</html>
+
+
